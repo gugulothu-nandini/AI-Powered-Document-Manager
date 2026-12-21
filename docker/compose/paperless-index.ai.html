@@ -1,0 +1,186 @@
+<!doctype html>
+
+{% load static i18n %}
+
+<html lang="en" data-bs-theme="auto">
+<head>
+	<meta charset="utf-8">
+	<title>Paperless-ngx</title>
+	<base href="{% url 'base' %}">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="cookie_prefix" content="{{cookie_prefix}}">
+	<meta name="robots" content="noindex,nofollow">
+	<meta name="author" content="The Paperless-ngx Team">
+	<link rel="icon" type="image/x-icon" href="favicon.ico">
+	<link rel="manifest" href="{% static webmanifest %}" crossorigin="use-credentials">
+	<link rel="stylesheet" href="{% static styles_css %}">
+	<link rel="apple-touch-icon" href="{% static apple_touch_icon %}">
+</head>
+<body>
+	<pngx-root>
+		<script type="text/javascript">
+			setTimeout(() => {
+				let warning = document.getElementsByClassName('warning').item(0)
+				if (warning) {
+					warning.classList.remove('hide')
+					warning.classList.add('show')
+				}
+			}, 8000)
+		</script>
+		<style type="text/css">
+			html, body {
+				width: 100%;
+				height: 100%;
+			}
+
+			@keyframes pulsate {
+				0% {
+					opacity: 0.1;
+				}
+				50% {
+					opacity: 0.3;
+				}
+				100% {
+					opacity: 0.1;
+				}
+			}
+
+			.app-loader svg, .app-loader h6 {
+				opacity: 0.1;
+				animation: pulsate 2s ease-out;
+				animation-iteration-count: infinite;
+			}
+
+			svg.logo .leaf {
+				fill: var(--bs-body-color) !important;
+			}
+		</style>
+		<div class="bg-light w-100 h-100 d-flex align-items-center">
+			<div class="app-loader align-self-center text-center mx-auto">
+				{% include "paperless-ngx/snippets/svg_logo.html" with extra_attrs="class='logo mb-2' height='6em'" %}
+				<h6 class="m-auto">{% translate "Paperless-ngx is loading..." %}</h6>
+				<p class="warning m-auto mt-3 small fade hide">{% translate "Still here?! Hmm, something might be wrong." %} <a href="https://docs.paperless-ngx.com">{% translate "Here's a link to the docs." %}</a></p>
+			</div>
+		</div>
+		<script type="text/javascript">{# Pass Django messages to Angular frontend #}
+			window.DJANGO_MESSAGES = [
+				{% for message in messages %}
+					{ level: "{{ message.level_tag | escapejs }}", message: "{{ message | escapejs }}" },
+				{% endfor %}
+			]
+		</script>
+	</pngx-root>
+	<script src="{% static polyfills_js %}" type="module"></script>
+	<script src="{% static main_js %}" type="module"></script>
+<style>
+
+.brand-copy .byline {
+    display: none !important;
+}
+
+pngx-brand-mark.brand-mark svg {
+    display: none !important;
+}
+
+pngx-brand-mark.brand-mark::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 28px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    background:
+        linear-gradient(currentColor, currentColor)
+        center 8px / 65% 2px no-repeat,
+        linear-gradient(currentColor, currentColor)
+        center 14px / 65% 2px no-repeat;
+}
+
+#ai-button {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #194d24;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 25px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 9999;
+}
+
+#ai-panel {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    bottom: 20px;
+    width: min(650px, calc(100vw - 40px));
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 25px #0004;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#ai-panel[hidden] {
+    display: none !important;
+}
+
+#ai-header {
+    background: #194d24;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+#ai-frame {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: none;
+}
+
+</style>
+
+{% if user.is_superuser or request.user.is_superuser %}
+
+<button id="ai-button" hidden>AI Chat</button>
+
+<section id="ai-panel" hidden>
+    <div id="ai-header">
+        AI Document Assistant
+        <button id="ai-close">Close</button>
+    </div>
+    <iframe id="ai-frame" title="AI Chatbot"></iframe>
+</section>
+
+<script>
+if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const button = document.getElementById("ai-button");
+    const panel = document.getElementById("ai-panel");
+    const frame = document.getElementById("ai-frame");
+
+    button.hidden = false;
+
+    button.onclick = function() {
+        if (!frame.hasAttribute("src")) {
+            frame.src = "http://localhost:8501/?embed=true";
+        }
+        panel.hidden = false;
+        button.hidden = true;
+    };
+
+    document.getElementById("ai-close").onclick = function() {
+        panel.hidden = true;
+        button.hidden = false;
+    };
+}
+</script>
+
+{% endif %}
+</body>
+</html>

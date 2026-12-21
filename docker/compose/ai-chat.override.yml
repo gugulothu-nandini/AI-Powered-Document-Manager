@@ -1,0 +1,4 @@
+﻿services:
+  webserver:
+    volumes:
+      - ./paperless-index.ai.html:/usr/src/paperless/src/documents/templates/index.html:ro
